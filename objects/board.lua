@@ -69,6 +69,9 @@ function Board:clear_lines()
     for y = 1, cleared do
         self.grid[y] = {}
     end
+    if cleared > 0 then
+        Audio.play("line_clear")
+    end
     return cleared
 end
 

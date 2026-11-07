@@ -16,7 +16,17 @@ return function ()
     Input.restart = Input.new({"r"})
     Input.hold = Input.new({"lshift"})
 
-    -- Audio.new("jump")
+    Audio.new("hard_drop")
+    Audio.new("hold")
+    Audio.new("line_clear")
+    Audio.new("move")
+    Audio.new("rotate")
+    Audio.new("fade", 0.2)
+    Audio.new("music/midtempo", 0.1, {
+        loop = true,
+        type = "stream",
+        channel = "music"
+    })
 
     Camera.x_damp = 0.1
     Camera.y_damp = 0.1

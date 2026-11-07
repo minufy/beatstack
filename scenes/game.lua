@@ -153,16 +153,21 @@ function Game:spawn_mino()
 end
 
 function Game:move(dx, dy)
-    self.mino:move(dx, dy)
+    local moved = self.mino:move(dx, dy)
+    if moved then
+        Audio.play("move")
+    end
 end
 
 function Game:rotate(dr)
     self.mino:rotate(dr)
+    Audio.play("rotate")
 end
 
 function Game:hard_drop()
     self.mino:hard_drop()
     self:spawn_mino()
+    Audio.play("hard_drop")
 end
 
 function Game:hold()

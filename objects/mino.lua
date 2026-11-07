@@ -43,7 +43,9 @@ function Mino:move(dx, dy)
     if not self.board:check_collision(self.type, x, y, self.rotation) then
         self.x = x
         self.y = y
+        return true
     end
+    return false
 end
 
 function Mino:rotate(dr)
@@ -69,10 +71,6 @@ function Mino:hard_drop()
         self.y = self.y+1
     end
     self.board:place(self.type, self.x, self.y, self.rotation)
-end
-
-function Mino:update(dt)
-
 end
 
 function Mino:die()
