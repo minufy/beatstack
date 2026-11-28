@@ -1,5 +1,5 @@
-WINDOW_W = 400
-WINDOW_H = 300
+WINDOW_W = 480
+WINDOW_H = 320
 CONSOLE = os.getenv("CONSOLE") == "true"
 FPS_LIMIT = 120
 

@@ -1,8 +1,9 @@
 Randomizer = {}
 Randomizer.__index = Randomizer
 
-function Randomizer.new()
+function Randomizer.new(seed)
     local self = setmetatable({}, Randomizer)
+    self.rng = love.math.newRandomGenerator(seed or 0)
     self.queue = {}
     self:fill()
     return self
@@ -11,7 +12,7 @@ end
 function Randomizer:fill()
     local bag = {unpack(MINO.types)}
     for i = #bag, 2, -1 do
-        local j = love.math.random(i)
+        local j = self.rng:random(i)
         bag[i], bag[j] = bag[j], bag[i]
     end
     for _, piece in ipairs(bag) do

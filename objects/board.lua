@@ -8,8 +8,6 @@ function Board.new()
     local self = setmetatable({}, Board)
     self.x = 0
     self.y = 0
-    self.cam_x = Res.w/2-BOARD_W/2*CELL_SIZE
-    self.cam_y = Res.h/2-BOARD_H/4*CELL_SIZE-BOARD_H/2*CELL_SIZE
     self.grid = {}
     for _ = 1, BOARD_H do
         local row = {}
@@ -18,8 +16,6 @@ function Board.new()
         end
         table.insert(self.grid, row)
     end
-    Camera:set(-self.cam_x, -self.cam_y)
-    Camera:snap_back()
     return self
 end
 

@@ -22,11 +22,6 @@ return function ()
     Audio.new("move")
     Audio.new("rotate")
     Audio.new("fade", 0.2)
-    Audio.new("music/midtempo", 0.1, {
-        loop = true,
-        type = "stream",
-        channel = "music"
-    })
 
     Camera.x_damp = 0.1
     Camera.y_damp = 0.1

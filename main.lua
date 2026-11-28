@@ -24,7 +24,7 @@ function love.load()
     Log:init()
     Res:init()
     Shaders.shadow:init()
-    SM:load("game")
+    SM:load("multi")
 end
 
 function love.update(dt)

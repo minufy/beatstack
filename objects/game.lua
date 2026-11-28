@@ -1,106 +1,89 @@
 Game = {}
+Game.__index = Game
 
-require("scenes.base.draw")(Game)
-require("scenes.base.physics")(Game)
-require("scenes.base.update")(Game)
+function Game.new(x, y, seed)
+    local self = setmetatable({}, Game)
+    require("scenes.base.update")(self)
+    require("scenes.base.draw")(self)
 
-local spawn_x
-local spawn_y
+    self.objects = {}
 
-function Game:init()
-    Level:init()
+    self.x = x
+    self.y = y
+    self.cam_x = Res.w/2-BOARD_W/2*CELL_SIZE
+    self.cam_y = Res.h/2-BOARD_H/4*CELL_SIZE-BOARD_H/2*CELL_SIZE
 
-    spawn_x = 3
-    spawn_y = BOARD_H/2-2
+    self.spawn_x = 3
+    self.spawn_y = BOARD_H/2-2
 
-    self:reset()
+    self:reset_timers()
+    self.direction = 0
+    self.randomizer = Randomizer.new(seed)
+
+    self.next_panel = self:add(Panel.new((BOARD_W+1)*CELL_SIZE, self.spawn_y*CELL_SIZE))
+    self.hold_panel = self:add(Panel.new(-CELL_SIZE*5, self.spawn_y*CELL_SIZE))
+    self.board = self:add(Board.new())
+
+    self.hold_type = nil
+    self.holded = false
+    self:spawn_mino()
+
+    return self
 end
 
-function Game:update(dt)
-    if CONSOLE and Input.refresh.pressed then
-        Level:refresh()
-        self:reset()
-    end
+function Game:draw()
+    love.graphics.push()
+    love.graphics.translate(-self.x+self.cam_x, -self.y+self.cam_y)
+    self:draw_objects()
+    love.graphics.pop()
+end
 
-    Camera:update(dt)
-    self:update_objects(dt)
-
-    if Input.right.pressed then
+function Game:update(dt, input)
+    if input.right.pressed then
         self:set_direction(1)
     end
-    if Input.left.pressed then
+    if input.left.pressed then
         self:set_direction(-1)
     end
-    if Input.right.released and self.direction == 1  then
-        if Input.left.down then
+    if input.right.released and self.direction == 1  then
+        if input.left.down then
             self:set_direction(-1)
         end
     end
-    if Input.left.released and self.direction == -1 then
-        if Input.right.down then
+    if input.left.released and self.direction == -1 then
+        if input.right.down then
             self:set_direction(1)
         end
     end
-    if Input.right.up and Input.left.up then
+    if input.right.up and input.left.up then
         self:set_direction(0)
     end
 
-    if Input.rotate_cw.pressed then
+    if input.rotate_cw.pressed then
         self:rotate(1)
     end
-    if Input.rotate_ccw.pressed then
+    if input.rotate_ccw.pressed then
         self:rotate(-1)
     end
-    if Input.rotate_180.pressed then
+    if input.rotate_180.pressed then
         self:rotate(2)
     end
-    if Input.hard_drop.pressed then
+    if input.hard_drop.pressed then
         self:hard_drop()
     end
-    if Input.soft_drop.down then
+    if input.soft_drop.down then
         self:update_sdarr(dt)
     end
-    if Input.hold.pressed then
+    if input.hold.pressed then
         self:hold()
-    end
-    if Input.restart.pressed then
-        SM:set_fade(function ()
-            self:reset()
-        end)
     end
 
     if self.direction ~= 0 then
         self.das_timer = self.das_timer+dt
         if self.das_timer >= SETTINGS.das then
-            self:update_arr(Input.soft_drop.down)
+            self:update_arr(input.soft_drop.down)
         end
     end
-end
-
-function Game:draw()
-    love.graphics.setColor(COLORS.bg)
-    love.graphics.rectangle("fill", 0, 0, Res.w, Res.h)
-    Color.reset()
-
-    Shaders.shadow:start()
-    Camera:start()
-
-    self:draw_objects()
-
-    Camera:stop()
-    Shaders.shadow:stop()
-end
-
----@generic T
----@param o T
----@return T
-function Game:add(o)
-    local group_name = tostring(o)
-    if self.objects[group_name] == nil then
-        self.objects[group_name] = {}
-    end
-    table.insert(self.objects[group_name], o)
-    return o
 end
 
 function Game:set_direction(dx)
@@ -146,7 +129,7 @@ end
 
 function Game:spawn_mino()
     local mino_type = self.randomizer:next()
-    self.mino = self:add(Mino.new(spawn_x, spawn_y, mino_type, self.board))
+    self.mino = self:add(Mino.new(self.spawn_x, self.spawn_y, mino_type, self.board))
     self.holded = false
     self.next_panel:update_contents(self.randomizer:peek(5))
     self.hold_panel:set_shadow(false)
@@ -172,7 +155,7 @@ end
 
 function Game:hold()
     if self.holded then
-    	return
+       	return
     end
     local current_type = self.mino.type
     self.holded = true
@@ -181,7 +164,7 @@ function Game:hold()
         self:spawn_mino()
     else
         self.mino:die()
-        self.mino = self:add(Mino.new(spawn_x, spawn_y, self.hold_type, self.board))
+        self.mino = self:add(Mino.new(self.spawn_x, self.spawn_y, self.hold_type, self.board))
     end
     self.hold_type = current_type
     self.hold_panel:update_contents({self.hold_type})
@@ -198,19 +181,6 @@ function Game:reset_x_timers()
     self.das_timer = 0
     self.arr_timer = 0
     self.arr_time = 0
-end
-
-function Game:reset()
-    self:reset_timers()
-    self.direction = 0
-    self.objects = {}
-    self.randomizer = Randomizer.new()
-    self.next_panel = self:add(Panel.new((BOARD_W+1)*CELL_SIZE, spawn_y*CELL_SIZE))
-    self.hold_panel = self:add(Panel.new(-CELL_SIZE*5, spawn_y*CELL_SIZE))
-    self.board = self:add(Board.new())
-    self.hold_type = nil
-    self.holded = false
-    self:spawn_mino()
 end
 
 return Game
