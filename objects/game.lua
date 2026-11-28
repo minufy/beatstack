@@ -33,7 +33,7 @@ end
 
 function Game:draw()
     love.graphics.push()
-    love.graphics.translate(-self.x+self.cam_x, -self.y+self.cam_y)
+    love.graphics.translate(self.x+self.cam_x, self.y+self.cam_y)
     self:draw_objects()
     love.graphics.pop()
 end

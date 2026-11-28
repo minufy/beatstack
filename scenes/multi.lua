@@ -25,7 +25,7 @@ function Multi:update(dt)
 
     Camera:update(dt)
     self.game_1:update(dt, Input)
-    self.game_2:update(dt, Input)
+    -- self.game_2:update(dt, Input)
     self:update_objects(dt)
 end
 
